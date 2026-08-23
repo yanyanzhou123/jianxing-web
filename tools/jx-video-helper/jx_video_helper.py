@@ -46,6 +46,7 @@ from jx_lib import (
     save_config,
     sd_candidates,
     sd_key_from_hd,
+    set_sleep_allowed,
     versioned_key,
 )
 
@@ -232,7 +233,7 @@ class App(tk.Tk):
         runbar.pack(fill="x", padx=12, pady=(0, 4))
         self.stop_btn = ttk.Button(runbar, text="停止", command=self.request_stop, state="disabled")
         self.stop_btn.pack(side="left")
-        ttk.Label(runbar, text="备份、转码、上传进行中可点停止，不必关窗口。关窗口也会先停任务。").pack(side="left", padx=8)
+        ttk.Label(runbar, text="备份、转码、上传进行中可点停止；进行中会阻止电脑自动休眠。关窗口也会先停任务。").pack(side="left", padx=8)
 
         self.progress = ttk.Progressbar(self, mode="determinate")
         self.progress.pack(fill="x", padx=12)
@@ -451,6 +452,7 @@ class App(tk.Tk):
     def on_close(self):
         if self.busy:
             self.request_stop()
+        set_sleep_allowed(True)
         self.destroy()
 
     def request_stop(self):
@@ -463,6 +465,7 @@ class App(tk.Tk):
     def set_busy(self, busy):
         self.busy = busy
         self.stop_btn.configure(state="normal" if busy else "disabled")
+        set_sleep_allowed(not busy)
         if not busy:
             self.current_proc = None
             self.progress.configure(value=0)
@@ -1478,6 +1481,8 @@ class App(tk.Tk):
                     messagebox.showerror(APP_NAME, item[1])
         except queue.Empty:
             pass
+        if self.busy:
+            set_sleep_allowed(False)
         self.after(200, self._poll)
 
 

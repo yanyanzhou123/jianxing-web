@@ -23,6 +23,21 @@ H265 = set(["hevc", "h265", "hev1", "hvc1"])
 AAC = set(["aac", "mp4a"])
 MULTIPART_THRESHOLD = 20 * 1024 * 1024
 PART_SIZE = 8 * 1024 * 1024
+ES_CONTINUOUS = 0x80000000
+ES_SYSTEM_REQUIRED = 0x00000001
+
+
+def set_sleep_allowed(allow):
+    """任务进行中阻止 Windows 自动休眠；结束后恢复。合盖/电源键仍会休眠。"""
+    if os.name != "nt":
+        return
+    try:
+        import ctypes
+
+        flags = ES_CONTINUOUS if allow else (ES_CONTINUOUS | ES_SYSTEM_REQUIRED)
+        ctypes.windll.kernel32.SetThreadExecutionState(flags)
+    except Exception:
+        pass
 
 
 def app_base():

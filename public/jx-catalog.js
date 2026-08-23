@@ -1,4 +1,4 @@
-/* jx-catalog v20260822e — 课文支持 # 行标题 */
+/* jx-catalog v20260823b — 不屏蔽最新开示学区；瘦目录带创建时间 */
 window.JX = window.JX || {};
 
 /** 播放地址加版本，避开浏览器对旧 URL 的一年 immutable 缓存 */
@@ -46,7 +46,7 @@ JX.downloadHref = (path) => {
 
 JX.fetchCatalog = async (opts) => {
   const lite = !!(opts && opts.lite);
-  const res = await fetch(lite ? '/api/catalog?lite=1&v=20260822e' : '/api/catalog', { cache: 'no-store' });
+  const res = await fetch(lite ? '/api/catalog?lite=1&v=20260823b' : '/api/catalog', { cache: 'no-store' });
   if (!res.ok) throw new Error('无法加载课程目录');
   const data = await res.json();
   if (lite) JX._liteCatalog = data;
@@ -106,8 +106,7 @@ JX.isLatestXuequ = (sec) => String(sec?.title || '').trim() === '最新开示';
 
 JX.isLatestPlaceholderMod = (mod) => {
   if (!mod) return false;
-  if (String(mod.title || '').trim() === '最新开示') return true;
-  return JX.resolveModSection(mod).section === '最新开示';
+  return String(mod.title || '').trim() === '最新开示';
 };
 
 JX.formatLessonAge = (iso) => {
@@ -162,7 +161,7 @@ JX.renderLatestRail = (catalog) => {
     <section class="home-block home-latest" aria-label="最新开示">
       <div class="section__head">
         <h2>最新开示</h2>
-        <p>近三个月新课</p>
+        <p>近三个月新课听打稿</p>
       </div>
       ${items}
     </section>`;
@@ -305,7 +304,7 @@ JX.renderModuleRow = (mod, index) => {
         <span class="module-list__num">${String(index + 1).padStart(2, '0')}</span>
         <div>
           <p class="module-list__meta">${meta}</p>
-          <h3 class="module-list__title">《${JX.escape(mod.title)}》</h3>
+          <h3 class="module-list__title">${JX.escape(mod.title)}</h3>
           ${mod.summary ? `<p class="module-list__summary">${JX.escape(mod.summary)}</p>` : ''}
         </div>
       </a>
@@ -446,10 +445,7 @@ JX.renderHomeSections = (catalog, opts = {}) => {
     main = JX.renderHomeStairs(catalog);
   }
 
-  const listSecs = xuequ.filter((sec) => {
-    if (mode === 'stairs' && JX.isLatestXuequ(sec)) return false;
-    return true;
-  });
+  const listSecs = xuequ;
 
   const parts = listSecs.map((sec) => {
     const body = JX.renderSectionModsBody(catalog, sec);

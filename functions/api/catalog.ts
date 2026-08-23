@@ -100,6 +100,7 @@ function flattenLesson(les: any) {
     videoPath = videos.find((v: any) => v?.path)?.path || '';
   }
 
+  const createdAt = String(les.createdAt || '').trim();
   return {
     id: les.id || uid('les'),
     slug: les.slug || `lesson-${uid('l')}`,
@@ -109,6 +110,7 @@ function flattenLesson(les: any) {
     audioPath,
     videoPath,
     videoPathSd,
+    ...(createdAt ? { createdAt } : {}),
   };
 }
 
@@ -273,16 +275,20 @@ function liteCatalog(data: any) {
         chapters: (mod.chapters || []).map((ch: any) => ({
           id: ch.id,
           title: ch.title,
-          lessons: (ch.lessons || []).map((les: any) => ({
-            id: les.id,
-            slug: les.slug,
-            title: les.title,
-            summary: les.summary || '',
-            audioPath: les.audioPath || '',
-            videoPath: les.videoPath || '',
-            videoPathSd: les.videoPathSd || '',
-            hasText: lessonHasText(les),
-          })),
+          lessons: (ch.lessons || []).map((les: any) => {
+            const out: any = {
+              id: les.id,
+              slug: les.slug,
+              title: les.title,
+              summary: les.summary || '',
+              audioPath: les.audioPath || '',
+              videoPath: les.videoPath || '',
+              videoPathSd: les.videoPathSd || '',
+              hasText: lessonHasText(les),
+            };
+            if (les.createdAt) out.createdAt = String(les.createdAt).trim();
+            return out;
+          }),
         })),
       };
       if (mod.section != null && String(mod.section).trim() !== '') {

@@ -183,7 +183,7 @@ export const onRequestPost: PagesFunction<Env> = async (context) => {
 
       const transcript = session.history
         .slice(-8)
-        .map((t) => `${t.role === 'user' ? '学员' : '堪布'}：${t.content}`)
+        .map((t) => `${t.role === 'user' ? '学员' : '考问者'}：${t.content}`)
         .join('\n\n');
 
       const guide =

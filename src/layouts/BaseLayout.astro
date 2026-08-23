@@ -12,6 +12,9 @@ interface Props {
 const { title, description = site.description } = Astro.props;
 const fullTitle = title ? `${title} · ${site.name}` : site.title;
 const path = Astro.url.pathname;
+const shareOrigin = 'https://www.jianxing.xin';
+const shareUrl = new URL(path || '/', shareOrigin).href;
+const ogImage = `${shareOrigin}/og.jpg`;
 ---
 
 <!doctype html>
@@ -23,10 +26,27 @@ const path = Astro.url.pathname;
     <meta name="r2-base" content={R2_BASE} />
     <meta name="generator" content={Astro.generator} />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="apple-touch-icon" href="/og.jpg" />
     <link rel="manifest" href="/manifest.webmanifest" />
     <meta name="theme-color" content="#2f5d4e" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-title" content="见行修学" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={site.name} />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={shareUrl} />
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:image:width" content="800" />
+    <meta property="og:image:height" content="800" />
+    <meta property="og:image:type" content="image/jpeg" />
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:title" content={fullTitle} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImage} />
+    <meta itemprop="name" content={fullTitle} />
+    <meta itemprop="description" content={description} />
+    <meta itemprop="image" content={ogImage} />
     {R2_BASE && <link rel="preconnect" href={R2_BASE} crossorigin />}
     {R2_BASE && <link rel="dns-prefetch" href={R2_BASE} />}
     <!-- 国内访问 Google Fonts 常被拦截；异步加载，避免卡住整站 CSS -->

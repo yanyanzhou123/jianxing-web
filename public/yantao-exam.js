@@ -57,7 +57,7 @@
     div.className = 'yt-bubble yt-bubble--' + (role === 'user' ? 'user' : 'assistant');
     const metaLine = document.createElement('span');
     metaLine.className = 'yt-bubble-meta';
-    metaLine.textContent = role === 'user' ? '学员' : '堪布';
+    metaLine.textContent = role === 'user' ? '学员' : '考问者';
     const body = document.createElement('div');
     body.textContent = text;
     div.appendChild(metaLine);

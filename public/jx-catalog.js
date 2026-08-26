@@ -1,4 +1,4 @@
-/* jx-catalog v20260823b — 不屏蔽最新开示学区；瘦目录带创建时间 */
+/* jx-catalog v20260826a — 去掉自动最新开示；师兄学区置顶 */
 window.JX = window.JX || {};
 
 /** 播放地址加版本，避开浏览器对旧 URL 的一年 immutable 缓存 */
@@ -46,7 +46,7 @@ JX.downloadHref = (path) => {
 
 JX.fetchCatalog = async (opts) => {
   const lite = !!(opts && opts.lite);
-  const res = await fetch(lite ? '/api/catalog?lite=1&v=20260823b' : '/api/catalog', { cache: 'no-store' });
+  const res = await fetch(lite ? '/api/catalog?lite=1&v=20260826a' : '/api/catalog', { cache: 'no-store' });
   if (!res.ok) throw new Error('无法加载课程目录');
   const data = await res.json();
   if (lite) JX._liteCatalog = data;
@@ -104,67 +104,11 @@ JX.getXuequ = (catalog) =>
 
 JX.isLatestXuequ = (sec) => String(sec?.title || '').trim() === '最新开示';
 
-JX.isLatestPlaceholderMod = (mod) => {
-  if (!mod) return false;
-  return String(mod.title || '').trim() === '最新开示';
-};
-
-JX.formatLessonAge = (iso) => {
-  const t = Date.parse(iso);
-  if (!t) return '';
-  const days = Math.max(0, Math.floor((Date.now() - t) / 86400000));
-  if (days < 1) return '今天';
-  if (days < 7) return `${days}天前`;
-  if (days < 30) return `${Math.floor(days / 7)}周前`;
-  const months = Math.max(1, Math.floor(days / 30));
-  return `${months}个月前`;
-};
-
-JX.recentLessons = (catalog, months = 3) => {
-  const since = new Date();
-  since.setMonth(since.getMonth() - months);
-  const sinceMs = since.getTime();
-  const rows = [];
-  for (const mod of catalog?.modules || []) {
-    if (JX.isComing(mod) || JX.isLatestPlaceholderMod(mod)) continue;
-    for (const ch of mod.chapters || []) {
-      for (const les of ch.lessons || []) {
-        const at = Date.parse(les.createdAt || '');
-        if (!at || at < sinceMs) continue;
-        rows.push({ mod, chapter: ch, lesson: les, at });
-      }
-    }
-  }
-  rows.sort((a, b) => b.at - a.at);
-  return rows;
-};
-
-JX.renderLatestRail = (catalog) => {
-  const rows = JX.recentLessons(catalog);
-  const items = rows.length
-    ? `<ul class="home-latest__list">${rows
-        .map((row) => {
-          const href = JX.lessonHref(row.mod.slug, row.lesson.slug);
-          const modTitle = row.mod.shortTitle || row.mod.title || '';
-          return `
-        <li class="home-latest__item">
-          <a href="${href}">
-            <span class="home-latest__mod">${JX.escape(modTitle)}</span>
-            <span class="home-latest__title">${JX.escape(row.lesson.title || '未命名课')}</span>
-            <span class="home-latest__time">${JX.escape(JX.formatLessonAge(row.lesson.createdAt))}</span>
-          </a>
-        </li>`;
-        })
-        .join('')}</ul>`
-    : `<p class="home-latest__empty">近三个月暂无新课</p>`;
-  return `
-    <section class="home-block home-latest" aria-label="最新开示">
-      <div class="section__head">
-        <h2>最新开示</h2>
-        <p>近三个月新课听打稿</p>
-      </div>
-      ${items}
-    </section>`;
+/** 师兄维护的「最新开示」学区始终排在最前，其余保持课表顺序 */
+JX.orderXuequ = (xuequ) => {
+  const list = Array.isArray(xuequ) ? xuequ.slice() : [];
+  list.sort((a, b) => Number(JX.isLatestXuequ(b)) - Number(JX.isLatestXuequ(a)));
+  return list;
 };
 
 JX.modBySlug = (catalog, slug) =>
@@ -361,8 +305,6 @@ JX.renderSectionModsBody = (catalog, sec) => {
   return JX.renderModList(JX.modulesInSection(catalog, sec.title, ''));
 };
 
-JX.renderHomeStairs = (catalog) => JX.renderLatestRail(catalog);
-
 JX.safeHttpUrl = (url) => {
   const u = String(url || '').trim();
   return /^https?:\/\//i.test(u) ? u : '';
@@ -437,15 +379,7 @@ JX.renderRelatedLinks = (links, collections) => {
 };
 
 JX.renderHomeSections = (catalog, opts = {}) => {
-  const mode = opts.mode || 'list';
-  const xuequ = JX.getXuequ(catalog) || [];
-
-  let main = '';
-  if (mode === 'stairs') {
-    main = JX.renderHomeStairs(catalog);
-  }
-
-  const listSecs = xuequ;
+  const listSecs = JX.orderXuequ(JX.getXuequ(catalog) || []);
 
   const parts = listSecs.map((sec) => {
     const body = JX.renderSectionModsBody(catalog, sec);
@@ -474,7 +408,7 @@ JX.renderHomeSections = (catalog, opts = {}) => {
   }
 
   // 书籍与其他材料不在学修目录展示，见 /reference/
-  return main + parts.join('');
+  return parts.join('');
 };
 
 /** 兼容旧调用 */

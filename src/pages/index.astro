@@ -20,7 +20,7 @@ import { site } from '../data/site';
     </div>
   </section>
 
-  <script src="/jx-catalog.js?v=20260823b" defer></script>
+  <script src="/jx-catalog.js?v=20260826a" defer></script>
   <script is:inline>
   document.addEventListener('DOMContentLoaded', async () => {
     const root = document.getElementById('home-sections');
@@ -29,7 +29,7 @@ import { site } from '../data/site';
         JX.fetchCatalog({ lite: true }),
         JX.fetchArticles().catch(() => []),
       ]);
-      root.innerHTML = JX.renderHomeSections(catalog, { mode: 'stairs', articles });
+      root.innerHTML = JX.renderHomeSections(catalog, { articles });
     } catch (e) {
       console.error('home sections load failed', e);
       root.innerHTML = `<p>加载失败：${JX.escape(e.message || e)}</p>`;

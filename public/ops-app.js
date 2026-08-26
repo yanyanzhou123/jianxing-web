@@ -1840,7 +1840,7 @@
         file.name
           .replace(/\.[^.]+$/, '')
           .toLowerCase()
-          .replace(/[^a-z0-9\u4e00-\u9fff-]+/g, '-')
+          .replace(/[^a-z0-9]+/g, '-')
           .replace(/-+/g, '-')
           .replace(/^-|-$/g, '')
           .slice(0, 48) || `book-${uid('b')}`;

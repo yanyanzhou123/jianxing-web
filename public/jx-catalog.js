@@ -378,8 +378,12 @@ JX.renderRelatedLinks = (links, collections) => {
   return `<ul class="home-related">${items.join('')}</ul>`;
 };
 
+/** 前台可见学区：hidden 的学区（如有声书）不参与首页与学修列表 */
+JX.visibleXuequ = (catalog) =>
+  (JX.getXuequ(catalog) || []).filter((sec) => !sec.hidden);
+
 JX.renderHomeSections = (catalog, opts = {}) => {
-  const listSecs = JX.orderXuequ(JX.getXuequ(catalog) || []);
+  const listSecs = JX.orderXuequ(JX.visibleXuequ(catalog));
 
   const parts = listSecs.map((sec) => {
     const body = JX.renderSectionModsBody(catalog, sec);

@@ -1,0 +1,53 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+---
+
+<BaseLayout title="有声书" description="书籍全文朗读音频，按课收听">
+  <article class="page-hero yt-page">
+    <div class="wrap yt-hero">
+      <a class="yt-back" href="/reference/">← 返回参考资料</a>
+      <p class="group-label" style="margin-top: 0;">参考资料</p>
+      <h1>有声书</h1>
+      <p>书籍全文朗读，按课收听；与学修课程分开维护，仅提供音频。</p>
+
+      <div id="ref-audio-body" class="yt-setup" style="border-top:none;padding-top:0.5rem;">
+        <p class="yt-msg" style="margin-top:0;">加载中…</p>
+      </div>
+    </div>
+  </article>
+</BaseLayout>
+
+<link rel="stylesheet" href="/yantao.css?v=20260804e" />
+<script src="/jx-catalog.js?v=20261203a" defer></script>
+<script is:inline>
+document.addEventListener('DOMContentLoaded', async () => {
+  const body = document.getElementById('ref-audio-body');
+  try {
+    const catalog = await JX.fetchCatalog({ lite: true });
+    const mods = JX.modulesInSection(catalog, '有声书');
+    if (!mods.length) {
+      body.innerHTML = '<p class="note">暂无声书。</p>';
+      return;
+    }
+    body.innerHTML = `<ul class="lesson-list">${mods
+      .map((mod) => {
+        const chapters = mod.chapters || [];
+        const total = chapters.reduce((s, c) => s + (c.lessons || []).length, 0);
+        const href = `/reference/audio/book/?id=${encodeURIComponent(mod.slug || '')}`;
+        return `
+          <li>
+            <a href="${JX.escape(href)}">
+              <span class="lesson-list__num">音</span>
+              <div>
+                <h2 class="lesson-list__title">《${JX.escape(mod.title || '')}》</h2>
+                <p class="lesson-list__meta">${chapters.length} 章 · ${total} 课</p>
+              </div>
+            </a>
+          </li>`;
+      })
+      .join('')}</ul>`;
+  } catch (e) {
+    body.innerHTML = `<p>加载失败：${JX.escape(e.message || e)}</p>`;
+  }
+});
+</script>

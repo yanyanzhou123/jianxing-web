@@ -1,0 +1,96 @@
+---
+import BaseLayout from '../../../../layouts/BaseLayout.astro';
+---
+
+<BaseLayout title="有声书" description="书籍全文朗读音频，按课收听">
+  <article class="page-hero yt-page">
+    <div class="wrap yt-hero">
+      <a class="yt-back" href="/reference/audio/">← 返回有声书</a>
+      <p class="group-label" style="margin-top: 0;">参考资料 · 有声书</p>
+      <h1 id="ab-title">加载中…</h1>
+      <p id="ab-meta"></p>
+
+      <div id="ab-body" class="yt-setup" style="border-top:none;padding-top:0.5rem;">
+        <p class="yt-msg" style="margin-top:0;">加载中…</p>
+      </div>
+    </div>
+  </article>
+</BaseLayout>
+
+<link rel="stylesheet" href="/yantao.css?v=20260804e" />
+<style>
+  .ab-ch {
+    border-top: 1px solid rgba(0, 0, 0, 0.08);
+    padding: 0.6rem 0;
+  }
+  .ab-ch > summary {
+    cursor: pointer;
+    font-size: 1.05rem;
+    font-weight: 600;
+    list-style: none;
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+  .ab-ch > summary::-webkit-details-marker {
+    display: none;
+  }
+  .ab-ch > summary::after {
+    content: '展开';
+    font-size: 0.85rem;
+    font-weight: 400;
+    opacity: 0.6;
+  }
+  .ab-ch[open] > summary::after {
+    content: '收起';
+  }
+</style>
+<script src="/jx-catalog.js?v=20261203a" defer></script>
+<script src="/jx-audio.js?v=20261210c" defer></script>
+<script is:inline>
+document.addEventListener('DOMContentLoaded', async () => {
+  const body = document.getElementById('ab-body');
+  const h1 = document.getElementById('ab-title');
+  const meta = document.getElementById('ab-meta');
+  const slug = new URLSearchParams(location.search).get('id') || '';
+  if (!slug) {
+    h1.textContent = '有声书';
+    body.innerHTML = '<p class="note">缺少书籍参数。</p>';
+    return;
+  }
+  try {
+    const catalog = await JX.fetchCatalog({ lite: true });
+    const mod = (JX.modulesInSection(catalog, '有声书') || []).find((m) => m.slug === slug);
+    if (!mod) {
+      h1.textContent = '有声书';
+      body.innerHTML = '<p class="note">未找到这本书。</p>';
+      return;
+    }
+    const chapters = mod.chapters || [];
+    const total = chapters.reduce((s, c) => s + (c.lessons || []).length, 0);
+    h1.textContent = '《' + (mod.title || '') + '》';
+    meta.textContent = '共 ' + chapters.length + ' 章 · ' + total + ' 课';
+    document.title = h1.textContent + ' · 有声书';
+
+    body.innerHTML = chapters
+      .map((ch) => {
+        const lessons = ch.lessons || [];
+        const items = lessons
+          .map((ls) => {
+            const href = JX.lessonHref(mod.slug, ls.slug) + '&tab=audio';
+            const dur = ls.duration || '';
+            const audio = ls.audioPath
+              ? `<div data-jx-audio data-src="${JX.escape(JX.assetUrl(ls.audioPath))}" data-dl="${JX.escape(JX.downloadHref(ls.audioPath))}"></div>`
+              : '';
+            return `<li><a href="${JX.escape(href)}"><span class="lesson-list__num">音</span><div><h3 class="lesson-list__title">${JX.escape(ls.title || '')}</h3>${dur ? `<p class="lesson-list__meta">${JX.escape(String(dur))}</p>` : ''}</div></a>${audio}</li>`;
+          })
+          .join('');
+        return `<details class="ab-ch"><summary><span>${JX.escape(ch.title || '')}</span></summary><ul class="lesson-list">${items}</ul></details>`;
+      })
+      .join('');
+    if (window.JXAudio) JXAudio.init(body);
+  } catch (e) {
+    body.innerHTML = `<p>加载失败：${JX.escape(e.message || e)}</p>`;
+  }
+});
+</script>

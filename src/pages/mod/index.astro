@@ -18,7 +18,8 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
     </div>
   </section>
 
-  <script src="/jx-catalog.js?v=20260826a" defer></script>
+  <script src="/jx-catalog.js?v=20261203a" defer></script>
+  <script src="/jx-audio.js?v=20261210c" defer></script>
   <script src="/jx-back-fab.js?v=20260813a" defer></script>
   <script is:inline>
     document.addEventListener('DOMContentLoaded', async () => {
@@ -46,6 +47,18 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
         document.getElementById('mod-meta').textContent =
           count > 0 ? `共 ${count} 课` : '尚未配置课次';
 
+        // 有声书：左下角返回有声书栏目，而不是学修首页
+        const isAudioBook = mod.sectionId === 'xq-youshengshu' || mod.section === '有声书';
+        if (isAudioBook) {
+          const fab = document.querySelector('.jx-back-fab');
+          if (fab) {
+            fab.setAttribute('href', '/reference/audio/');
+            fab.setAttribute('aria-label', '返回有声书');
+            const label = fab.querySelector('.jx-back-fab__label');
+            if (label) label.textContent = '返回有声书';
+          }
+        }
+
         if (!count) {
           body.innerHTML = `
             <div class="content-width">
@@ -65,9 +78,13 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
               .map((les) => {
                 order += 1;
                 const num = String(order).padStart(2, '0');
+                const href = JX.lessonHref(mod.slug, les.slug) + (isAudioBook ? '&tab=audio' : '');
+                const audio = isAudioBook && les.audioPath
+                  ? `<div data-jx-audio data-src="${JX.escape(JX.assetUrl(les.audioPath))}" data-dl="${JX.escape(JX.downloadHref(les.audioPath))}"></div>`
+                  : '';
                 return `
                   <li>
-                    <a href="${JX.lessonHref(mod.slug, les.slug)}">
+                    <a href="${href}">
                       <span class="lesson-list__num">${num}</span>
                       <div>
                         <h2 class="lesson-list__title">${JX.escape(les.title)}</h2>
@@ -75,6 +92,7 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
                         <p class="lesson-list__summary">${JX.escape(les.summary || '')}</p>
                       </div>
                     </a>
+                    ${audio}
                   </li>`;
               })
               .join('');
@@ -85,6 +103,7 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
               <ul class="lesson-list">${items}</ul>`;
           })
           .join('');
+        if (window.JXAudio) JXAudio.init(body);
       } catch (e) {
         body.innerHTML = `<p>加载失败：${JX.escape(e.message || e)}</p>`;
       }

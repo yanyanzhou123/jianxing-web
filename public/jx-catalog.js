@@ -31,6 +31,7 @@ JX.lessonHref = (modSlug, lessonSlug) =>
 /** 强制另存为（同源 API，避免音视频在浏览器内直接播放） */
 JX.downloadHref = (path) => {
   if (!path) return '';
+  path = String(path).split('?')[0].split('#')[0];
   if (/^https?:\/\//.test(path)) {
     try {
       const u = new URL(path);

@@ -73,6 +73,7 @@
       const a = document.createElement('a');
       a.className = 'jx-mini__dl';
       a.href = dl;
+      a.setAttribute('download', '');
       a.setAttribute('aria-label', '下载音频');
       a.textContent = '↓';
       host.appendChild(a);
